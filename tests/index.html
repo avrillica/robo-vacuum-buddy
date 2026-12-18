@@ -26,6 +26,41 @@ window.hass={
 };
 const keys={cleaning_mode:'select.roborock_qv_35a_cleaning_mode',mop_intensity:'select.roborock_qv_35a_mop_intensity',mop_mode:'select.roborock_qv_35a_mop_mode',status:'sensor.roborock_qv_35a_status',current_room:'sensor.roborock_qv_35a_current_room',clean_percent:'sensor.roborock_qv_35a_cleaning_progress',vacuum_error:'sensor.roborock_qv_35a_vacuum_error'};
 for(const id of Object.keys(hass.states)){const tk=Object.keys(keys).find(k=>keys[k]===id)||null;hass.entities[id]={entity_id:id,device_id:D,platform:'roborock',translation_key:id.startsWith('vacuum.')?'roborock':tk};}
+customElements.define('ha-switch', class extends HTMLElement{connectedCallback(){this.checked=this.hasAttribute('checked');this.style.cssText='display:inline-block;width:34px;height:18px;border-radius:9px;background:'+(this.checked?'#03a9f4':'#bbb');this.onclick=()=>{this.checked=!this.checked;this.dispatchEvent(new Event('change'))}}});
+const X={ // robot extras (no translation keys -> tests the suffix fallback)
+ 'sensor.roborock_qv_35a_main_brush_time_left':['181.58',{device_class:'duration',unit_of_measurement:'h'}],
+ 'sensor.roborock_qv_35a_side_brush_time_left':['6.04',{device_class:'duration',unit_of_measurement:'h'}],
+ 'sensor.roborock_qv_35a_filter_time_left':['31.58',{device_class:'duration',unit_of_measurement:'h'}],
+ 'sensor.roborock_qv_35a_sensor_time_left':['-133.96',{device_class:'duration',unit_of_measurement:'h'}],
+ 'button.roborock_qv_35a_reset_main_brush_consumable':['unknown',{}],
+ 'button.roborock_qv_35a_reset_side_brush_consumable':['unknown',{}],
+ 'button.roborock_qv_35a_reset_air_filter_consumable':['unknown',{}],
+ 'button.roborock_qv_35a_reset_sensor_consumable':['unknown',{}],
+ 'sensor.roborock_qv_35a_total_cleaning_count':['258',{}],
+ 'sensor.roborock_qv_35a_total_cleaning_time':['163.96',{device_class:'duration',unit_of_measurement:'h'}],
+ 'sensor.roborock_qv_35a_total_cleaning_area':['7311.1',{unit_of_measurement:'m²'}],
+ 'sensor.roborock_qv_35a_cleaning_time':['35.72',{device_class:'duration',unit_of_measurement:'min'}],
+ 'sensor.roborock_qv_35a_cleaning_area':['24.6',{unit_of_measurement:'m²'}],
+ 'sensor.roborock_qv_35a_last_clean_begin':['2026-12-17T14:39:02+00:00',{device_class:'timestamp'}],
+ 'switch.roborock_qv_35a_do_not_disturb':['off',{friendly_name:'Roborock QV 35A Do not disturb'}],
+ 'binary_sensor.roborock_qv_35a_water_shortage':['off',{device_class:'problem',friendly_name:'Roborock QV 35A Water shortage'}],
+};
+const DOCK={
+ 'select.roborock_qv_35a_dock_empty_mode':['smart',{options:['unknown','smart','light','balanced','max']}],
+ 'sensor.roborock_qv_35a_dock_dock_error':['ok',{}],
+ 'sensor.roborock_qv_35a_dock_strainer_time_left':['-458',{device_class:'duration',unit_of_measurement:'h'}],
+ 'sensor.roborock_qv_35a_dock_mop_drying_remaining_time':['0',{device_class:'duration',unit_of_measurement:'s'}],
+ 'switch.roborock_qv_35a_dock_dust_emptying':['on',{friendly_name:'Roborock QV 35A Dock Dust emptying'}],
+ 'switch.roborock_qv_35a_dock_mop_washing':['off',{friendly_name:'Roborock QV 35A Dock Mop washing'}],
+ 'switch.roborock_qv_35a_dock_child_lock':['off',{friendly_name:'Roborock QV 35A Dock Child lock'}],
+ 'binary_sensor.roborock_qv_35a_dock_clean_water_box':['on',{device_class:'problem',friendly_name:'Roborock QV 35A Dock Clean water box'}],
+ 'binary_sensor.roborock_qv_35a_dock_dirty_water_box':['off',{device_class:'problem',friendly_name:'Roborock QV 35A Dock Dirty water box'}],
+ 'button.roborock_qv_35a_dock_resolve_dock_error':['unknown',{}],
+ 'button.roborock_qv_35a_dock_reset_strainer_consumable':['unknown',{}],
+};
+hass.devices={dev1:{id:'dev1'},dock1:{id:'dock1',via_device_id:'dev1'},other:{id:'other'}};
+for(const [src,dev] of [[X,D],[DOCK,'dock1']]) for(const [id,[st,at]] of Object.entries(src)){hass.states[id]=S(id,st,at);hass.entities[id]={entity_id:id,device_id:dev,platform:'roborock'};}
+hass.states['switch.someone_else']=S('switch.someone_else','on');hass.entities['switch.someone_else']={entity_id:'switch.someone_else',device_id:'other'};
 hass.entities['image.roborock_qv_35a_map_0']={entity_id:'image.roborock_qv_35a_map_0',device_id:D,platform:'roborock'};
 </script>
 <script type="module">
