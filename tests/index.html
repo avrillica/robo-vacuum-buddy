@@ -1,0 +1,37 @@
+<!doctype html><html><head><style>
+body{font-family:Roboto,Arial,sans-serif;background:#f4f4f4;margin:0;padding:16px;width:420px;
+--primary-color:#03a9f4;--rgb-primary-color:3,169,244;--secondary-background-color:#eef1f4;--primary-text-color:#212121;--secondary-text-color:#727272;--error-color:#db4437}
+</style></head><body><div id="host"></div>
+<script>
+customElements.define('ha-card', class extends HTMLElement{connectedCallback(){this.style.cssText='display:block;background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.12)'}});
+customElements.define('ha-icon', class extends HTMLElement{connectedCallback(){this.style.cssText='display:inline-block;width:20px;height:20px;border-radius:50%;background:currentColor;opacity:.5'}});
+const D='dev1', calls=[]; window.calls=calls;
+const S=(id,state,attrs={})=>({entity_id:id,state,attributes:attrs});
+window.hass={
+ states:{
+  'vacuum.roborock_qv_35a':S('vacuum.roborock_qv_35a','docked',{friendly_name:'Roborock QV 35A',fan_speed:'max',fan_speed_list:['quiet','balanced','turbo','max','max_plus','off','smart_mode','custom']}),
+  'select.roborock_qv_35a_cleaning_mode':S('select.roborock_qv_35a_cleaning_mode','vac_and_mop',{options:['vacuum','vac_and_mop','mop','custom','smart_mode']}),
+  'select.roborock_qv_35a_mop_intensity':S('select.roborock_qv_35a_mop_intensity','medium',{options:['off','low','medium','high','custom_water_flow','smart_mode','custom']}),
+  'select.roborock_qv_35a_mop_mode':S('select.roborock_qv_35a_mop_mode','standard',{options:['standard','deep','deep_plus','fast','smart_mode','custom']}),
+  'select.roborock_qv_35a_selected_map':S('select.roborock_qv_35a_selected_map','Map 0',{options:['Map 0']}),
+  'sensor.roborock_qv_35a_status':S('sensor.roborock_qv_35a_status','charging'),
+  'sensor.roborock_qv_35a_current_room':S('sensor.roborock_qv_35a_current_room','Living room'),
+  'sensor.roborock_qv_35a_cleaning_progress':S('sensor.roborock_qv_35a_cleaning_progress','0'),
+  'sensor.roborock_qv_35a_vacuum_error':S('sensor.roborock_qv_35a_vacuum_error','none'),
+  'sensor.roborock_qv_35a_battery':S('sensor.roborock_qv_35a_battery','100',{device_class:'battery'}),
+ },
+ entities:{},
+ callService:(d,s,data,target)=>{calls.push({d,s,data,target});return Promise.resolve()},
+ callWS:(m)=>{calls.push(m);return Promise.resolve({response:{'vacuum.roborock_qv_35a':{maps:[{flag:0,name:'',rooms:{'1':'Living room','2':'Kitchen','3':'Bathroom'}}]}}})},
+};
+const keys={cleaning_mode:'select.roborock_qv_35a_cleaning_mode',mop_intensity:'select.roborock_qv_35a_mop_intensity',mop_mode:'select.roborock_qv_35a_mop_mode',status:'sensor.roborock_qv_35a_status',current_room:'sensor.roborock_qv_35a_current_room',clean_percent:'sensor.roborock_qv_35a_cleaning_progress',vacuum_error:'sensor.roborock_qv_35a_vacuum_error'};
+for(const id of Object.keys(hass.states)){const tk=Object.keys(keys).find(k=>keys[k]===id)||null;hass.entities[id]={entity_id:id,device_id:D,platform:'roborock',translation_key:id.startsWith('vacuum.')?'roborock':tk};}
+hass.entities['image.roborock_qv_35a_map_0']={entity_id:'image.roborock_qv_35a_map_0',device_id:D,platform:'roborock'};
+</script>
+<script type="module">
+import '../dist/robo-vacuum-buddy.js';
+const el=document.createElement('robo-vacuum-buddy-card');
+el.setConfig({entity:'vacuum.roborock_qv_35a'});
+document.getElementById('host').append(el);
+el.hass=hass; window.card=el;
+</script></body></html>
