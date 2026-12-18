@@ -4,6 +4,8 @@ A ready-made Home Assistant control card for **Roborock** vacuums. Pick your rob
 
 *Unofficial community project. Not affiliated with or endorsed by Roborock.*
 
+![Robo Vacuum Buddy card](https://raw.githubusercontent.com/avrillica/robo-vacuum-buddy/main/docs/screenshot.png)
+
 ## What you get
 
 - **Status at a glance:** what the robot is doing, which room it's in, battery and progress. Errors show up in plain words.
