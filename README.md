@@ -13,7 +13,10 @@ A ready-made Home Assistant control card for **Roborock** vacuums. Pick your rob
 - **Room cleaning:** tap the rooms you want, then **Clean**. Rooms come from your robot's map, so they match the Roborock app.
 - **How to clean:** mode (vacuum, vacuum & mop, mop), suction, mop water and mop route, plus how many passes (1–3). Settings that don't apply hide themselves, e.g. mop settings in vacuum-only mode.
 
-Coming next: dock controls, a maintenance window with reset buttons, and cleaning reports.
+- **Dock tab:** dock warnings (with a Clear button for dock errors), auto-empty mode, and all the robot's and dock's on/off settings.
+- **Care tab:** hours left for each part (brushes, filter, sensors, dock strainer), overdue parts in red, and a Reset button beside each. Tap Reset, then Sure?
+- **Report tab:** all-time cleans, hours and area, your average clean, and your last clean.
+- **Full vacuum page:** a whole dashboard built from your robot, with the card, the map and history.
 
 ## Requirements
 
@@ -39,7 +42,26 @@ type: custom:robo-vacuum-buddy-card
 entity: vacuum.my_roborock
 title: Downstairs        # optional
 passes: true             # optional, show the 1-3 passes picker
+show_dock: true          # optional, Dock tab
+show_care: true          # optional, Care tab
+show_report: true        # optional, Report tab
 ```
+
+### Full vacuum page
+
+A ready-made dashboard: the card, the map, the last 24 hours and cleans per week. It builds itself from your robot, with one page per robot if you have more than one.
+
+1. **Settings → Dashboards → Add dashboard.** If **Robo Vacuum Buddy** is in the list, pick it and you're done.
+2. Otherwise pick **New dashboard from scratch**, name it (e.g. *Vacuum*), and open it.
+3. **Edit (pencil) → ⋮ → Raw configuration editor**, replace everything with the lines below, and **Save**:
+
+```yaml
+strategy:
+  type: custom:robo-vacuum-buddy
+  entity: vacuum.my_roborock   # optional; leave it out to get a page for every Roborock
+```
+
+The page keeps itself up to date. To change it by hand, use **⋮ → Take control** (it then stops updating by itself).
 
 ## How it works
 

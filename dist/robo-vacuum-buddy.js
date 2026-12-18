@@ -1,6 +1,6 @@
 /*! Robo Vacuum Buddy - a control card for Roborock vacuums in Home Assistant.
  *  Unofficial; not affiliated with Roborock. MIT License. */
-const RVB_VERSION = "0.2.0";
+const RVB_VERSION = "0.3.0";
 
 const LABELS = {
   vacuum: "Vacuum", vac_and_mop: "Vac & mop", mop: "Mop", smart_mode: "Smart",
@@ -393,6 +393,44 @@ RoboVacuumBuddyCard.styles = `
   .foot { margin-top:10px; text-align:right; font-size:.7em; color: var(--secondary-text-color); opacity:.6; }
 `;
 
+
+/** Full-page dashboard: one view per Roborock robot (or just the one picked), built from the robot itself. */
+class RoboVacuumBuddyStrategy extends HTMLElement {
+  static async generate(config, hass) {
+    const robots = config.entity ? [config.entity]
+      : Object.values(hass.entities || {}).filter((e) => e.platform === "roborock" && e.entity_id.startsWith("vacuum.") && !e.hidden).map((e) => e.entity_id);
+    if (!robots.length) {
+      return { views: [{ title: "Robo Vacuum Buddy", cards: [{ type: "markdown",
+        content: "## No Roborock robot found\nAdd the **Roborock** integration first (Settings → Devices & services), then reload this page." }] }] };
+    }
+    return { title: "Vacuum", views: robots.map((id) => RoboVacuumBuddyStrategy.view(id, hass, robots.length > 1)) };
+  }
+
+  static view(id, hass, many) {
+    const e = findEntities(hass, id);
+    const name = hass.states[id]?.attributes?.friendly_name || "Vacuum";
+    const sections = [{ type: "grid", column_span: 2, cards: [{ type: "custom:robo-vacuum-buddy-card", entity: id, title: name }] }];
+    if (e.image) sections.push({ type: "grid", cards: [
+      { type: "heading", heading: "Map", icon: "mdi:map-outline" },
+      { type: "picture-entity", entity: e.image, show_name: false, show_state: false },
+    ] });
+    const hist = [id, e.battery].filter(Boolean);
+    const side = [{ type: "heading", heading: "Last 24 hours", icon: "mdi:history" },
+      { type: "history-graph", hours_to_show: 24, entities: hist }];
+    if (e.count) side.push({ type: "heading", heading: "Cleans per week", icon: "mdi:chart-bar" },
+      { type: "statistics-graph", entities: [e.count], stat_types: ["change"], period: "week", days_to_show: 84, chart_type: "bar", hide_legend: true });
+    sections.push({ type: "grid", cards: side });
+    return {
+      title: many ? name : "Vacuum",
+      path: id.split(".")[1].replace(/_/g, "-"),
+      icon: "mdi:robot-vacuum",
+      type: "sections",
+      max_columns: 3,
+      sections,
+    };
+  }
+}
+
 class RoboVacuumBuddyCardEditor extends HTMLElement {
   setConfig(config) { this._config = config; this._render(); }
   set hass(hass) { this._hass = hass; this._render(); }
@@ -427,6 +465,15 @@ class RoboVacuumBuddyCardEditor extends HTMLElement {
 if (!customElements.get("robo-vacuum-buddy-card")) {
   customElements.define("robo-vacuum-buddy-card", RoboVacuumBuddyCard);
   customElements.define("robo-vacuum-buddy-card-editor", RoboVacuumBuddyCardEditor);
+  customElements.define("ll-strategy-dashboard-robo-vacuum-buddy", RoboVacuumBuddyStrategy);
+  window.customStrategies = window.customStrategies || [];
+  window.customStrategies.push({
+    type: "robo-vacuum-buddy",
+    strategyType: "dashboard",
+    name: "Robo Vacuum Buddy",
+    description: "A full vacuum page for your Roborock: controls, rooms, dock, parts care, report, map and history.",
+    documentationURL: "https://github.com/avrillica/robo-vacuum-buddy",
+  });
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "robo-vacuum-buddy-card",
